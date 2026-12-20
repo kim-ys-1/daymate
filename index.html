@@ -84,46 +84,13 @@
                 </div>
             </div>
             <ul id="todo-list">
-                <li data-id="1" class="todo-item" data-priority="HIGH">
-                    <input type="checkbox" class="todo-checkbox" id="todo-check-1">
-                    <label for="todo-check-1" class="todo-title">프로젝트 최종 보고서 작성</label>
-                    <time datetime="2026-12-10" class="todo-due-date">📅 12월 10일</time>
-                    <span class="todo-priority-badge">HIGH</span>
-                    <div class="todo-detail">
-                        <p>첫번째 test</p>
-                        <small class="todo-create-at">생성일: 12월 7일</small>
-                        <button type="button" class="edit-button">✏️ 수정</button>
-                        <button type="button" class="delete-button">🗑️ 삭제</button>
-                        <button type="button" class="hide-button">🙈 숨김</button>
-                    </div>
-                </li>
-                <li data-id="2" class="todo-item" data-priority="MEDIUM">
-                    <input type="checkbox" class="todo-checkbox" id="todo-check-2" checked>
-                    <label for="todo-check-2" class="todo-title">Java 복습하기</label>
-                    <time datetime="2026-12-15" class="todo-due-date">📅 12월 15일</time>
-                    <span class="todo-priority-badge">MEDIUM</span>
-                    <div class="todo-detail">
-                        <p>두번째 test</p>
-                        <small class="todo-create-at">생성일: 12월 5일</small>
-                        <button type="button" class="edit-button">✏️ 수정</button>
-                        <button type="button" class="delete-button">🗑️ 삭제</button>
-                        <button type="button" class="hide-button">🙈 숨김</button>
-                    </div>
-                </li>
-                <li data-id="3" class="todo-item" data-priority="LOW">
-                    <input type="checkbox" class="todo-checkbox" id="todo-check-3">
-                    <label for="todo-check-3" class="todo-title">책 읽기</label>
-                    <span class="todo-due-date">📅 마감일 없음</span>
-                    <span class="todo-priority-badge">LOW</span>
-                    <div class="todo-detail">
-                        <p>세번째 test</p>
-                        <small class="todo-create-at">생성일: 4월 2일</small>
-                        <button type="button" class="edit-button">✏️ 수정</button>
-                        <button type="button" class="delete-button">🗑️ 삭제</button>
-                        <button type="button" class="hide-button">🙈 숨김</button>
-                    </div>
-                </li>
             </ul>
+            <div id="empty-state" class="empty-state" hidden>
+                <span class="empty-icon">📝</span>
+                <h3 id="empty-title">아직 할 일이 없습니다.</h3>
+                <p id="empty-message">새로운 할 일을 추가해보세요!</p>
+                <button id="empty-add-button" type="button">➕ 할 일 추가</button>
+            </div>
         </section>
     </main>
     <footer id="site-footer">

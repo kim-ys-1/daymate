@@ -386,7 +386,8 @@ textarea {
 }
 
 #add-todo-button,
-#submit-todo-button {
+#submit-todo-button,
+#empty-add-button {
    background-color: var(--color-primary);
    color: var(--color-white);
    border: none;
@@ -442,6 +443,7 @@ textarea {
 }
 
 @supports (appearance: base-select) {
+
    .tasks-row select,
    #settings-menu select {
       appearance: base-select;
@@ -551,6 +553,28 @@ textarea {
    gap: 12px;
 }
 
+@keyframes entrance {
+   from {
+      opacity: 0;
+      transform: translateY(8px);
+   }
+
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
+}
+
+@keyframes highlight {
+   from {
+      background-color: var(--color-purple-50);
+   }
+
+   to {
+      background-color: var(--color-gray-50);
+   }
+}
+
 .todo-item {
    background-color: var(--color-gray-50);
    border-radius: var(--radius-panel);
@@ -561,6 +585,10 @@ textarea {
    column-gap: 16px;
    align-items: center;
    transition: box-shadow var(--transition-base) ease;
+}
+
+.todo-item.is-new {
+   animation: entrance var(--transition-base) ease, highlight 1.5s ease;
 }
 
 .todo-item .todo-due-date {
@@ -645,6 +673,21 @@ textarea {
    color: var(--color-priority-low);
 }
 
+.todo-due-date[data-due-state="overdue"] {
+   color: var(--color-danger);
+   font-weight: var(--font-weight-bold);
+}
+
+.todo-due-date[data-due-state="today"] {
+   color: var(--color-primary);
+   font-weight: var(--font-weight-semibold);
+}
+
+.todo-due-date[data-due-state="tomorrow"] {
+   color: var(--color-blue-500);
+   font-weight: var(--font-weight-semibold);
+}
+
 /* =========================
    Todo: Completed State
 ========================= */
@@ -655,6 +698,7 @@ textarea {
 
 .todo-checkbox:checked~.todo-due-date {
    color: var(--color-text-disabled);
+   font-weight: var(--font-weight-regular);
 }
 
 .todo-checkbox:checked~.todo-priority-badge {
@@ -712,10 +756,40 @@ textarea {
 }
 
 /* =========================
+   Empty State 
+========================= */
+
+.empty-state {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 8px;
+   padding: 48px 24px;
+   border: 1px dashed var(--color-border);
+   border-radius: var(--radius-panel);
+   text-align: center;
+}
+
+.empty-icon {
+   font-size: 40px;
+}
+
+#empty-title {
+   font-size: 18px;
+   font-weight: var(--font-weight-bold);
+}
+
+#empty-message {
+   font-size: 14px;
+   color: var(--color-text-secondary);
+}
+
+/* =========================
    Hover & Active
 ========================= */
 #add-todo-button:hover,
-#submit-todo-button:hover {
+#submit-todo-button:hover,
+#empty-add-button:hover {
    background-color: var(--color-primary-hover);
    box-shadow: var(--shadow-button);
    transform: translateY(-1px);
@@ -758,7 +832,8 @@ textarea {
 }
 
 #add-todo-button:active,
-#submit-todo-button:active {
+#submit-todo-button:active,
+#empty-add-button:active {
    transform: translateY(0);
 }
 
@@ -788,9 +863,11 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
    *,
    *::before,
    *::after {
       transition: none;
+      animation: none;
    }
 }
