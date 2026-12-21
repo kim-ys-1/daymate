@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DayMate</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+
+  <body>
+    <header id="site-header">
+      <h1 id="site-logo">📅 DayMate</h1>
+      <p id="site-subtitle">YOUR PERSONAL PLANNER</p>
+    </header>
+    <main>
+      <section id="greeting-section">
+        <h2 id="greeting-title">좋은 하루예요 ☀️</h2>
+        <p id="greeting-message">오늘도 계획한 일들을 시작해볼까요?</p>
+      </section>
+      <section id="summary-section">
+        <div class="summary-card">
+          <span class="summary-label">📋 Total</span>
+          <p id="total-count">0</p>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">✅ Completed</span>
+          <p id="completed-count">0</p>
+        </div>
+      </section>
+      <section id="tasks-section">
+        <div class="tasks-header">
+          <h2 id="tasks-title">Today's Tasks</h2>
+          <div class="tasks-actions">
+            <button id="hidden-button" type="button" aria-label="숨긴 할 일">
+              👁︎
+            </button>
+            <div class="settings-wrap">
+              <button id="settings-button" type="button" aria-label="설정">
+                ⚙︎
+              </button>
+              <div id="settings-menu" hidden>
+                <div class="settings-section">
+                  <h3 class="settings-section-title">기본 설정</h3>
+                  <label for="default-priority">기본 우선순위</label>
+                  <select id="default-priority">
+                    <option value="HIGH">높음</option>
+                    <option value="MEDIUM">중간</option>
+                    <option value="LOW" selected>낮음</option>
+                  </select>
+                </div>
+                <div class="settings-section settings-danger-section">
+                  <h3 class="settings-section-title">데이터 관리</h3>
+                  <p class="settings-description">
+                    저장된 모든 할 일을 삭제합니다.
+                  </p>
+                  <button type="button" id="reset-button">
+                    🔄 전체 할 일 초기화
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tasks-row">
+          <button id="add-todo-button" type="button">
+            <i data-lucide="plus" class="add-button-icon"></i>
+            할 일 추가
+          </button>
+          <form id="todo-form">
+            <label for="todo-title">할 일 제목</label>
+            <input
+              type="text"
+              id="todo-title"
+              placeholder="할 일을 입력하세요."
+              autocomplete="off"
+              required
+            />
+            <label for="todo-due-date">마감일 (선택)</label>
+            <input
+              type="text"
+              id="todo-due-date"
+              placeholder="마감일 (선택)"
+              readonly
+            />
+            <label for="todo-priority">우선순위</label>
+            <select id="todo-priority">
+              <option value="HIGH">높음</option>
+              <option value="MEDIUM">중간</option>
+              <option value="LOW" selected>낮음</option>
+            </select>
+            <label for="todo-description">상세 설명 (선택)</label>
+            <input
+              type="text"
+              id="todo-description"
+              placeholder="상세 설명 (선택)"
+              autocomplete="off"
+            />
+            <button type="submit" id="submit-todo-button">✔️ 추가</button>
+          </form>
+        </div>
+        <div class="tasks-row">
+          <button id="search-button" type="button">🔍 할 일 검색</button>
+          <form id="search-form">
+            <label for="search-input">제목 검색</label>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="할 일 제목을 입력하세요."
+              autocomplete="off"
+            />
+          </form>
+          <div id="filter-container">
+            <select id="search-priority">
+              <option value="ALL" selected>전체</option>
+              <option value="HIGH">높음</option>
+              <option value="MEDIUM">중간</option>
+              <option value="LOW">낮음</option>
+            </select>
+            <button
+              type="button"
+              class="filter-button"
+              data-filter="in-progress"
+            >
+              ⏳ 진행 중
+            </button>
+            <button type="button" class="filter-button" data-filter="completed">
+              ✅ 완료
+            </button>
+          </div>
+        </div>
+        <ul id="todo-list"></ul>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon">📝</span>
+          <h3 id="empty-title">아직 할 일이 없습니다.</h3>
+          <p id="empty-message">새로운 할 일을 추가해보세요!</p>
+          <button id="empty-add-button" type="button">➕ 할 일 추가</button>
+        </div>
+      </section>
+    </main>
+    <footer id="site-footer">
+      <p>Plan your day, one task at a time. 💜</p>
+    </footer>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+    <script src="./js/script.js"></script>
+  </body>
+</html>
