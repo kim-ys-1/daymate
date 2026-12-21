@@ -1,0 +1,7 @@
+PATCH http://localhost:8080/api/todos/e999
+Content-Type: application/json
+
+{
+  "title": "존재하지 않는 데이터",
+  "priority": "HIGH"
+}

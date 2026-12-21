@@ -1,19 +1,29 @@
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.javalin.http.NotFoundResponse;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.time.format.DateTimeParseException;
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import io.javalin.http.staticfiles.Location;
+
 public class Main {
-    private final TodoService todoService = new TodoService();
+    private final TodoService todoService;
     private Javalin app;
 
-    public static void main(String[] args) {
+    public Main() throws IOException, SQLException {
+        this.todoService = new TodoService();
+    }
+
+    public static void main(String[] args) throws IOException, SQLException {
         Main main = new Main();
         main.startServer();
     }
@@ -31,6 +41,8 @@ public class Main {
 
             config.jsonMapper(jsonMapper);
 
+            config.staticFiles.add("public", Location.EXTERNAL);
+
             configureRoutes(config);
             configureExceptionHandling(config);
         });
@@ -43,8 +55,23 @@ public class Main {
             ctx.json(todoService.getAllTodos());
         });
 
+        config.routes.get("/api/todos/{id}", ctx -> {
+            String id = ctx.pathParam("id");
+
+            Todo todo = todoService.findTodoById(id);
+
+            if (todo == null) {
+                throw new NotFoundResponse("해당 할 일을 찾을 수 없습니다.");
+            }
+
+            ctx.json(todo);
+        });
+
         config.routes.post("/api/todos", ctx -> {
             CreateTodoRequest request = ctx.bodyAsClass(CreateTodoRequest.class);
+            if (request == null) {
+                throw new IllegalArgumentException("요청 본문이 올바르지 않습니다.");
+            }
 
             LocalDate dueDate = request.dueDate() == null || request.dueDate().isBlank() ? null : LocalDate.parse(request.dueDate());
 
@@ -80,29 +107,44 @@ public class Main {
                     throw new IllegalArgumentException("제목은 null일 수 없습니다.");
                 }
 
+                if (!request.get("title").isTextual()) {
+                    throw new IllegalArgumentException("제목은 문자열이어야 합니다.");
+                }
+
                 title = request.get("title").asText();
 
                 if (title.trim().isEmpty()) {
                     throw new IllegalArgumentException("제목은 비어있을 수 없습니다.");
                 }
             }
+
             if (hasPriority) {
                 if (request.get("priority").isNull()) {
                     throw new IllegalArgumentException("우선순위는 null일 수 없습니다.");
                 }
 
+                if (!request.get("priority").isTextual()) {
+                    throw new IllegalArgumentException("우선순위는 문자열이어야 합니다.");
+                }
+
                 String priorityValue = request.get("priority").asText();
                 priority = Priority.valueOf(priorityValue);
             }
+
             if (hasDueDate) {
-                dueDate = request.get("dueDate").isNull()
-                        ? null
-                        : LocalDate.parse(request.get("dueDate").asText());
+                if (!request.get("dueDate").isNull() && !request.get("dueDate").isTextual()) {
+                    throw new IllegalArgumentException("마감일은 문자열이어야 합니다.");
+                }
+
+                dueDate = request.get("dueDate").isNull() ? null : LocalDate.parse(request.get("dueDate").asText());
             }
+
             if (hasDescription) {
-                description = request.get("description").isNull()
-                        ? null
-                        : request.get("description").asText();
+                if (!request.get("description").isNull() && !request.get("description").isTextual()) {
+                    throw new IllegalArgumentException("설명은 문자열이어야 합니다.");
+                }
+
+                description = request.get("description").isNull() ? null : request.get("description").asText();
             }
 
             // 2. 실제 Todo 수정
@@ -123,7 +165,7 @@ public class Main {
                 todoService.updateDescription(id, description);
             }
 
-            ctx.json(existingTodo);
+            ctx.json(todoService.findTodoById(id));
         });
 
         config.routes.patch("/api/todos/{id}/toggle", ctx -> {
@@ -135,6 +177,35 @@ public class Main {
             }
 
             ctx.json(todoService.findTodoById(id));
+        });
+
+        config.routes.patch("/api/todos/{id}/hide", ctx -> {
+            String id = ctx.pathParam("id");
+
+            boolean hide = todoService.hideTodo(id);
+
+            if (!hide) {
+                throw new NotFoundResponse("해당 할 일을 찾을 수 없습니다.");
+            }
+
+            ctx.json(todoService.findTodoById(id));
+        });
+
+        config.routes.patch("/api/todos/{id}/restore", ctx -> {
+            String id = ctx.pathParam("id");
+
+            boolean restore = todoService.restoreTodo(id);
+
+            if (!restore) {
+                throw new NotFoundResponse("해당 할 일을 찾을 수 없습니다.");
+            }
+
+            ctx.json(todoService.findTodoById(id));
+        });
+
+        config.routes.delete("/api/todos", ctx -> {
+            todoService.resetAllTodos();
+            ctx.status(204);
         });
 
         config.routes.delete("/api/todos/{id}", ctx -> {
@@ -153,6 +224,16 @@ public class Main {
         config.routes.exception(IllegalArgumentException.class, (e, ctx) -> {
             ctx.status(400);
             ctx.json(new ErrorResponse(e.getMessage()));
+        });
+
+        config.routes.exception(InvalidFormatException.class, (e, ctx) -> {
+            ctx.status(400);
+            ctx.json(new ErrorResponse("입력값의 형식이 올바르지 않습니다."));
+        });
+
+        config.routes.exception(JsonProcessingException.class, (e, ctx) -> {
+            ctx.status(400);
+            ctx.json(new ErrorResponse("JSON 요청 형식이 올바르지 않습니다."));
         });
 
         config.routes.exception(DateTimeParseException.class, (e, ctx) -> {
