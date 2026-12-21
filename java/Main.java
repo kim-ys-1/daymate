@@ -14,10 +14,12 @@ import java.time.LocalDate;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.javalin.http.staticfiles.Location;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main {
+    private static final Logger logger = LoggerFactory.getLogger(Main.class);
     private final TodoService todoService;
-    private Javalin app;
 
     public Main() throws IOException, SQLException {
         this.todoService = new TodoService();
@@ -36,7 +38,7 @@ public class Main {
 
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        app = Javalin.create(config -> {
+        Javalin app = Javalin.create(config -> {
             io.javalin.json.JavalinJackson jsonMapper = new io.javalin.json.JavalinJackson(objectMapper, false);
 
             config.jsonMapper(jsonMapper);
@@ -247,7 +249,7 @@ public class Main {
         });
 
         config.routes.exception(Exception.class, (e, ctx) -> {
-            e.printStackTrace();
+            logger.error("서버 내부 오류가 발생했습니다.", e);
 
             ctx.status(500);
             ctx.json(new ErrorResponse("서버 내부 오류가 발생했습니다."));

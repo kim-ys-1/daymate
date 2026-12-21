@@ -38,12 +38,6 @@ public class TodoRepository {
     SELECT 1, COALESCE(MAX(CAST(SUBSTR(id, 2) AS INTEGER)), 0)
     FROM todos;
     """;
-    private static final String SELECT_SEQUENCE_SQL = """
-    SELECT last_number
-    FROM todo_sequence
-    WHERE id = 1;
-    """;
-
     private static final String UPDATE_SEQUENCE_SQL = """
     UPDATE todo_sequence
     SET last_number = last_number + 1

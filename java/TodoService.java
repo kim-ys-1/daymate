@@ -10,8 +10,7 @@ public class TodoService {
         this.todoRepository = new TodoRepository();
     }
 
-    public Todo addTodo(String title, Priority priority,
-                        LocalDate dueDate, String description) throws SQLException {
+    public Todo addTodo(String title, Priority priority, LocalDate dueDate, String description) throws SQLException {
         String id = todoRepository.generateNextId();
 
         Todo todo = new Todo(id, title, priority, dueDate, description);
@@ -29,56 +28,29 @@ public class TodoService {
         return todoRepository.findById(id);
     }
 
-    public boolean updateTitle(String id, String title) throws SQLException {
+
+    public void updateTitle(String id, String title) throws SQLException {
         Todo todo = todoRepository.findById(id);
-
-        if (todo == null) {
-            return false;
-        }
-
         todo.setTitle(title);
         todoRepository.update(todo);
-
-        return true;
     }
 
-    public boolean updatePriority(String id, Priority priority) throws SQLException {
+    public void updatePriority(String id, Priority priority) throws SQLException {
         Todo todo = todoRepository.findById(id);
-
-        if (todo == null) {
-            return false;
-        }
-
         todo.setPriority(priority);
         todoRepository.update(todo);
-
-        return true;
     }
 
-    public boolean updateDueDate(String id, LocalDate dueDate) throws SQLException {
+    public void updateDueDate(String id, LocalDate dueDate) throws SQLException {
         Todo todo = todoRepository.findById(id);
-
-        if (todo == null) {
-            return false;
-        }
-
         todo.setDueDate(dueDate);
         todoRepository.update(todo);
-
-        return true;
     }
 
-    public boolean updateDescription(String id, String description) throws SQLException {
+    public void updateDescription(String id, String description) throws SQLException {
         Todo todo = todoRepository.findById(id);
-
-        if (todo == null) {
-            return false;
-        }
-
         todo.setDescription(description);
         todoRepository.update(todo);
-
-        return true;
     }
 
     public boolean toggleTodo(String id) throws SQLException {
@@ -130,36 +102,6 @@ public class TodoService {
         todoRepository.update(todo);
 
         return true;
-    }
-
-    public int getCompletedCount() throws SQLException {
-        List<Todo> todos = todoRepository.findAll();
-        int count = 0;
-
-        for (Todo todo : todos) {
-            if (todo.isCompleted()) {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    public int getInProgressCount() throws SQLException {
-        List<Todo> todos = todoRepository.findAll();
-        int count = 0;
-
-        for (Todo todo : todos) {
-            if (!todo.isCompleted()) {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    public int getTotalCount() throws SQLException {
-        return todoRepository.findAll().size();
     }
 
     public void resetAllTodos() throws SQLException {
